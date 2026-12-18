@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="gold">
+<head>
+<meta charset="utf-8">
+<title>صفحه شروع شهرام</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شهرام">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="شهرام">
+    <span class="credit">سازنده: شهرام طلوعی‌فر</span>
+  </div>
+  <div class="clock"><div id="time"></div><div id="date"></div></div>
+  <div class="weather" id="weather"></div>
+</header>
+
+<form id="search" autocomplete="off">
+  <input id="q" type="text" placeholder="جستجو در گوگل یا وارد کردن آدرس سایت">
+  <button type="submit">جستجو</button>
+</form>
+
+<main class="cols">
+  <section class="shortcuts">
+    <nav id="crumbs"></nav>
+    <div id="grid"></div>
+  </section>
+  <aside>
+    <div class="card" id="cal"></div>
+    <div class="card" id="todo">
+      <div class="tabs"><button data-tab="tasks" class="on">تسک‌ها</button><button data-tab="notes">یادداشت</button></div>
+      <div id="tasksPane">
+        <ul id="taskList"></ul>
+        <input id="taskIn" type="text" placeholder="نوشتن تسک جدید و زدن Enter">
+      </div>
+      <div id="notesPane" hidden><textarea id="note" placeholder="یادداشت‌هات اینجا خودکار ذخیره می‌شه"></textarea></div>
+    </div>
+  </aside>
+</main>
+
+<button id="gear" title="تنظیمات" aria-label="تنظیمات">⚙</button>
+
+<button id="histBtn" title="پاک‌سازی کش و به‌روزرسانی" aria-label="پاک‌سازی کش و به‌روزرسانی">🧹</button>
+
+<dialog id="histDlg">
+  <h3>پاک‌سازی کش برنامه</h3>
+  <small>کش و فایل‌های ذخیره‌شده‌ی همین برنامه پاک می‌شود و صفحه از نو بارگذاری می‌شود تا آخرین نسخه بیاید. لینک‌ها، پوشه‌ها، تسک‌ها و یادداشت‌هات دست‌نخورده می‌مانند. (تاریخچه‌ی خود مرورگر را فقط از منوی خود مرورگر می‌شود پاک کرد.)</small>
+  <small id="histMsg"></small>
+  <div class="row"><button id="histGo" class="danger">پاک کن</button><button id="histCancel" type="button">انصراف</button></div>
+</dialog>
+
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <h3 id="itemTitle">افزودن</h3>
+    <div class="seg" id="typeSeg"><label><input type="radio" name="type" value="link" checked> میانبر سایت</label><label><input type="radio" name="type" value="folder"> پوشه</label></div>
+    <label>عنوان<input id="fTitle" type="text" required></label>
+    <label id="urlRow">آدرس سایت<input id="fUrl" type="text" dir="ltr" placeholder="example.com"></label>
+    <div id="lockWrap" style="display:none">
+      <label class="inline lockchk"><input type="checkbox" id="fLock"> 🔒 قفل با رمز عبور (رمزنگاری‌شده)</label>
+      <div id="lockBox" hidden>
+        <input id="fPw1" type="password" autocomplete="new-password" dir="ltr">
+        <input id="fPw2" type="password" autocomplete="new-password" dir="ltr">
+        <label>قفل خودکار بعد از بی‌حرکتی
+          <select id="fIdle"><option value="1">۱ دقیقه</option><option value="2">۲ دقیقه</option><option value="5">۵ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select>
+        </label>
+        <small>محتوای پوشه با رمز تو رمزنگاری می‌شود (AES-256) و روی دیسک فقط داده‌ی نامفهوم می‌ماند. با خروج از پوشه، بستن تب یا بی‌حرکتی، خودکار دوباره قفل می‌شود. عنوان پوشه رمزنگاری نمی‌شود. راه بازیابی رمز وجود ندارد؛ اگر فراموشش کنی محتوای پوشه برای همیشه از دست می‌رود.</small>
+      </div>
+    </div>
+    <div class="swatches" id="fColors"></div>
+    <div class="colorrow"><label class="inline">رنگ دلخواه <input type="color" id="fCustom"></label><div class="ico" id="fPrev"></div></div>
+    <label>غلظت رنگ: <b id="fAlphaV"></b><input type="range" id="fAlpha" min="15" max="100" step="5"></label>
+    <div class="row"><button value="ok" class="primary">ذخیره</button><button value="cancel" type="button" id="itemCancel">انصراف</button></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg">
+  <form method="dialog" id="pwForm">
+    <h3 id="pwTitle">باز کردن پوشه</h3>
+    <label>رمز عبور<input id="pwIn" type="password" autocomplete="off" dir="ltr"></label>
+    <small id="pwMsg"></small>
+    <div class="row"><button class="primary">باز کردن</button><button type="button" id="pwCancel">انصراف</button></div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <div class="setwrap">
+    <h3>تنظیمات</h3>
+    <h4>تم</h4>
+    <div class="themes" id="themes"></div>
+    <label class="inline">رنگ برجسته <input type="color" id="accent"></label>
+    <h4>پس‌زمینه</h4>
+    <div class="row wrap">
+      <label class="inline">رنگ ساده <input type="color" id="bgColor"></label>
+      <button id="bgImgBtn">انتخاب عکس دلخواه</button>
+      <button id="bgReset">بازگشت به پیش‌فرض تم</button>
+      <input type="file" id="bgFile" accept="image/*" hidden>
+    </div>
+    <h4>آب‌وهوا</h4>
+    <div class="row"><input id="cityIn" type="text" placeholder="نام شهر، مثلاً مشهد"><button id="cityBtn">تنظیم شهر</button></div>
+    <small id="cityMsg"></small>
+    <h4>تقویم و تعطیلات</h4>
+    <div class="row wrap"><button id="updCal" class="primary">به‌روزرسانی تقویم</button></div>
+    <small id="calMsg"></small>
+    <div class="row"><input id="calSrc" type="text" dir="ltr"><button id="calSave">ذخیره منبع</button></div>
+    <select id="calPre"><option value="">انتخاب منبع آماده...</option><option value="https://raw.githubusercontent.com/alirezadesh/jalali_calendar/main/{year}_data.json">منبع ۱ (پیش‌فرض)</option><option value="https://raw.githubusercontent.com/hasan-ahani/shamsi-holidays/main/holidays/{year}.json">منبع ۲</option></select>
+    <h5>مناسبت شخصی</h5>
+    <div class="row wrap"><select id="cM"></select><input id="cD" type="text" placeholder="روز" style="width:70px"><input id="cT" type="text" placeholder="نام مناسبت یا تعطیلی" style="flex:1;min-width:140px"></div>
+    <div class="row wrap"><label class="inline"><input type="checkbox" id="cH"> تعطیل (قرمز)</label><label class="inline"><input type="checkbox" id="cY" checked> هر سال تکرار شود</label><button id="custAdd">افزودن</button></div>
+    <ul id="custList"></ul>
+    <h4>داده‌ها</h4>
+    <div class="row wrap">
+      <button id="addFileBtn">افزودن لینک‌ها از فایل</button><input type="file" id="addFile" accept="application/json,.json" hidden>
+      <button id="expBtn">گرفتن خروجی (پشتیبان)</button>
+      <button id="impBtn">بازگردانی از پشتیبان</button>
+      <input type="file" id="impFile" accept="application/json,.json" hidden>
+    </div>
+    <small id="dataMsg"></small>
+    <div class="row"><button id="setClose" class="primary">بستن</button></div>
+  </div>
+</dialog>
+<div id="toast" hidden></div>
+<script src="holidays1405.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
