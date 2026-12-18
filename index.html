@@ -158,7 +158,9 @@ body{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(9
 .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tile.ghost{box-shadow:0 10px 30px rgba(0,0,0,.5);background:var(--bg)}
 #gear,#histBtn{bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50}
-@media(hover:none){.tile .ac{display:flex}.ac span{width:28px;height:28px;font-size:13px}.tile:hover{transform:none}}
+@media(hover:none){.tile .ac{display:none}body.editing .tile .ac{display:flex}.ac span{width:28px;height:28px;font-size:13px}.tile:hover{transform:none}}
+#editBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:130px;z-index:50;width:46px;height:46px;border-radius:50%;font-size:21px;padding:0;background:var(--panel);backdrop-filter:blur(8px)}
+body.editing #editBtn{background:var(--accent);color:var(--on);border-color:var(--accent)}
 @media(max-width:600px){
   #time{font-size:52px}.logo{height:72px}.top{gap:12px}
   #grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
@@ -208,6 +210,7 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 </main>
 
 <button id="gear" title="تنظیمات" aria-label="تنظیمات">⚙</button>
+<button id="editBtn" title="ویرایش میانبرها" aria-label="ویرایش میانبرها">✏️</button>
 
 <button id="histBtn" title="پاک‌سازی کش و به‌روزرسانی" aria-label="پاک‌سازی کش و به‌روزرسانی">🧹</button>
 
@@ -769,6 +772,7 @@ function wire(){
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tasksPane').hidden=b.dataset.tab!=='tasks';$('#notesPane').hidden=b.dataset.tab!=='notes'});
   $('#gear').onclick=()=>{buildThemes();drawCalSettings();$('#setDlg').showModal()};
   $('#setClose').onclick=()=>$('#setDlg').close();
+  $('#editBtn').onclick=()=>document.body.classList.toggle('editing');
   $('#histBtn').onclick=()=>{$('#histMsg').textContent='';$('#histDlg').showModal()};
   $('#histCancel').onclick=()=>$('#histDlg').close();
   $('#histGo').onclick=async()=>{
